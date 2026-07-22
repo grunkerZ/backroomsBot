@@ -10,6 +10,7 @@ namespace BackroomsBot
     class Program
     {
         private DiscordSocketClient _client;
+        private SessionManager _sessionManager = new SessionManager();
 
         static void Main(string[] args) => new Program().MainASYNC().GetAwaiter().GetResult();
 
@@ -22,6 +23,7 @@ namespace BackroomsBot
             _client.Ready += ReadyASYNC;
 
             _client.SlashCommandExecuted += SlashCommandHandler;
+            _client.ButtonExecuted += ButtonHandler;
 
             string token = File.ReadAllText("token.txt");
 
@@ -82,5 +84,20 @@ namespace BackroomsBot
                     );
             }
         }
+
+        private async Task ButtonHandler(SocketMessageComponent component)
+        {
+            if(component.Data.CustomId == "btn_enter")
+            {
+                var player = _sessionManager.StartNewSession(component.User.Id);
+
+                await component.RespondAsync(
+                    $"You step through the massive steel doors.\nAnother loud scraping sound is heard as they shut behind you, " +
+                    $"severing you from the world. Except for your connection to ASYNC, you are completely alone.\n\n" +
+                    $"**Hazmat Integrity:** {player.hazmatIntegrity}%\n" +
+                    $"**Depth:** {player.depth}"
+                    );
+            }
+        }    
     }
 }
